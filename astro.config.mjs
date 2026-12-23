@@ -4,7 +4,8 @@ import vercel from '@astrojs/vercel';
 
 export default defineConfig({
   site: 'https://lylahuang.com',
-  integrations: [sitemap()],
+  // /tape is reached by private link only
+  integrations: [sitemap({ filter: page => !page.includes('/tape') })],
   output: 'static',
   adapter: vercel(),
   vite: {

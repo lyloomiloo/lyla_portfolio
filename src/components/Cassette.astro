@@ -1,0 +1,24 @@
+---
+// The photographed cassette. Units are the photo's own pixels. Its hubs and tape window are cut
+// out of the photo so the reels can turn and the tape can wind behind them.
+// `id` keeps the SVG definitions unique when two cassettes are on the page.
+interface Props { id: string; text?: boolean }
+const { id, text = true } = Astro.props;
+---
+<svg class="cassette" viewBox="0 0 2297 1458" aria-hidden="true">
+  <defs>
+    <clipPath id={id}><rect x="896" y="543" width="508" height="252" /></clipPath>
+    <radialGradient id={`${id}-w`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="17" spreadMethod="repeat">
+      <stop offset="0" stop-color="#35211b" /><stop offset=".55" stop-color="#4a3029" /><stop offset="1" stop-color="#2c1b16" />
+    </radialGradient>
+  </defs>
+  <g clip-path={`url(#${id})`}>
+    <rect x="896" y="543" width="508" height="252" fill="#c9c2b0" />
+    <g transform="translate(677 677)"><circle r="479" fill={`url(#${id}-w)`} data-pack="l" /><circle r="246" fill="#d8d2c4" /></g>
+    <g transform="translate(1621 677)"><circle r="285" fill={`url(#${id}-w)`} data-pack="r" /><circle r="246" fill="#d8d2c4" /></g>
+    <path d="M896 543h508v26H896z" fill="#0005" />
+  </g>
+  {[677, 1621].map(x => <g transform={`translate(${x} 677)`}><g data-reel><image href="/tape/hub.webp" x="-120" y="-120" width="240" height="240" /></g></g>)}
+  <image href="/tape/cassette.webp" width="2297" height="1458" />
+  {text && <><text x="250" y="252" class="ink" data-to></text><text x="250" y="366" class="ink" data-from></text></>}
+</svg>

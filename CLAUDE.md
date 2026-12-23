@@ -40,6 +40,9 @@ All content lives on a single page: `src/pages/index.astro`.
 | `src/data/pixel-icons.ts` | 10x10 pixel grids + color map for all icons |
 | `src/styles/global.css` | CSS variables, keyframes, resets, custom cursors |
 | `src/pages/api/leaderboard.ts` | Duck game leaderboard (Upstash Redis) |
+| `src/pages/tape/index.astro` | Unlisted cassette recorder at `/tape`, also reached at `/#recording` (redirect in `BaseLayout.astro`); `/tape/#<id>` opens a saved tape gift-wrapped. Own palette in `src/styles/tape.css` |
+| `src/scripts/tape-recorder.js` | Recording, transport, eject/label/share logic for `/tape` |
+| `src/pages/api/tapes.ts` | Saves and serves tapes (mu-law audio in Upstash Redis, 1-year expiry) |
 
 ### Windows (desktop)
 

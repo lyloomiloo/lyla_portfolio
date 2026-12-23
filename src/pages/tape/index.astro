@@ -1,0 +1,86 @@
+---
+// lylahuang.com/tape: a cassette recorder. On its own it records; with #<id> it opens
+// gift-wrapped, holding a saved tape. The id stays in the hash so it never reaches page logs.
+// Unlisted on purpose: noindex here, and left out of the sitemap in astro.config.mjs.
+import Cassette from '../../components/Cassette.astro';
+import '../../styles/tape.css';
+
+// key, name, and where it sits in the recorder photo (left edge, width)
+const keys = [
+  ['rec', 'Record', 278, 158], ['play', 'Play', 443, 156], ['rew', 'Rewind', 605, 157],
+  ['ff', 'Fast forward', 768, 156], ['stop', 'Stop, or eject the tape', 931, 156], ['pause', 'Pause', 1095, 156],
+] as const;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A tape for you</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f8f5ee" />
+  <meta property="og:title" content="A tape for you" />
+  <meta property="og:description" content="Unwrap it and press play." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Courier+Prime:wght@400;700&family=Nanum+Pen+Script&display=swap" />
+</head>
+<body>
+  <main id="stage">
+    <h1 class="sr">Cassette recorder</h1>
+    <section class="deck" id="deck" data-mode="stop" aria-label="Cassette recorder">
+      {['music', 'gingham', 'fir', 'bauble', 'holly'].map(n => <img class={`scrap ${n}`} src={`/tape/${n}.webp`} alt="" />)}
+      <img class="body" src="/tape/recorder.webp" alt="" width="1200" height="2027" fetchpriority="high" />
+
+      <p class="note" id="note" role="status">Press REC and say something</p>
+
+      <div class="strip">
+        <span class="lamp" id="power"><i></i>ON</span>
+        <span class="level" id="level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="count" id="count" role="img" aria-label="Tape counter"><i>0</i><i>0</i><i>0</i></span>
+      </div>
+
+      <div class="window"><div class="loaded" id="loaded"><Cassette id="clip-a" /></div></div>
+
+      <div class="slot"></div>
+      {keys.map(([k, name, x, w]) => (
+        <button type="button" class="key" data-key={k} aria-label={name} aria-pressed="false" style={`--x:${x};--w:${w}`}><i></i></button>
+      ))}
+      {['robin', 'orange', 'stamp', 'star'].map(n => <img class={`scrap ${n}`} src={`/tape/${n}.webp`} alt="" />)}
+    </section>
+  </main>
+
+  <dialog id="tray" tabindex="-1" aria-labelledby="tray-title">
+    <h2 class="sr" id="tray-title">The tape</h2>
+    <form id="form">
+      <div class="big">
+        <Cassette id="clip-b" text={false} />
+        <label class="line to"><span>To</span><input id="to" maxlength="24" autocomplete="off" value="Niko" /></label>
+        <label class="line from"><span>From</span><input id="from" maxlength="24" autocomplete="off" value="Lyla" /></label>
+      </div>
+      <p class="say" id="say" role="status"></p>
+      <button class="go" id="make" type="submit">Make a link</button>
+      <div class="made" id="made" hidden>
+        <input id="link" readonly aria-label="Link to this tape" />
+        <button class="go" type="button" id="share">Share the link</button>
+      </div>
+      <div class="more">
+        <button type="button" id="back">Put it back</button>
+        <button type="button" id="wav">Save the audio</button>
+        <button type="button" id="blank">Blank tape</button>
+      </div>
+    </form>
+  </dialog>
+
+  <button type="button" class="gift" id="gift" hidden>
+    <span class="paper left"></span><span class="paper right"></span>
+    <span class="ribbon down"></span><span class="ribbon across"></span>
+    <img class="gift-holly" src="/tape/holly.webp" alt="" /><img class="gift-stamp" src="/tape/stamp.webp" alt="" />
+    <img class="bow" src="/tape/bow.webp" alt="" />
+    <span class="tag"><span><b id="tag-to"></b><b id="tag-from"></b><em>Tap to unwrap</em></span></span>
+  </button>
+
+  <script>import '../../scripts/tape-recorder.js';</script>
+</body>
+</html>
