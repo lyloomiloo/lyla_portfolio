@@ -13,6 +13,6 @@ export const CHUNK = 510_000; // divisible by 3, and under Upstash's request lim
 
 export const tapeKey = (id: string) => `tape:${id}`;
 export const partKey = (id: string, n: number) => `tape:${id}:${n}`;
-export const isId = (raw: unknown): raw is string => typeof raw === 'string' && /^[a-z2-9]{16}$/.test(raw);
+export const isId = (raw: unknown): raw is string => typeof raw === 'string' && /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(raw); // random id or chosen link name
 
-export type Tape = { to: string; from: string; parts: number; at: number };
+export type Tape = { to: string; from: string; audio?: string; parts: number; at: number };

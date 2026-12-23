@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     const row = await redis.get<Tape>(tapeKey(id));
     if (!row) return json({ error: 'not found' }, 404);
-    const parts = await Promise.all(Array.from({ length: row.parts }, (_, n) => redis.get<string>(partKey(id, n))));
+    const parts = await Promise.all(Array.from({ length: row.parts }, (_, n) => redis.get<string>(partKey(row.audio ?? id, n))));
     if (parts.some(p => typeof p !== 'string')) return json({ error: 'not found' }, 404);
     const audio = Buffer.concat(parts.map(p => Buffer.from(p as string, 'base64')));
     return new Response(new Uint8Array(audio), {
@@ -35,6 +35,7 @@ export const GET: APIRoute = async ({ url }) => {
 };
 
 // POST /api/tapes  (audio bytes, label in x-tape)  ->  { id }
+// x-tape may carry `name`, a chosen link name; without one the link is a random id
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     if (Number(request.headers.get('content-length') || 0) > MAX_BYTES) return json({ error: 'too large' }, 413);
@@ -50,15 +51,25 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const audio = Buffer.from(await request.arrayBuffer());
     if (!audio.length) return json({ error: 'empty' }, 400);
     if (audio.length > MAX_BYTES) return json({ error: 'too large' }, 413);
-    let meta: { to?: unknown; from?: unknown } = {};
+    let meta: { to?: unknown; from?: unknown; name?: unknown } = {};
     try { meta = JSON.parse(decodeURIComponent(request.headers.get('x-tape') || '%7B%7D')) ?? {}; } catch {}
 
-    const id = newId();
+    const name = meta.name || null;
+    if (name && !isId(name)) return json({ error: 'bad name' }, 400);
+    if (name && await redis.exists(tapeKey(name as string))) return json({ error: 'taken' }, 409);
+
+    const audioId = newId();
+    const id = (name as string | null) ?? audioId;
     const parts = Math.ceil(audio.length / CHUNK);
     // audio first, label last: a link only starts working once the whole tape is stored
     await Promise.all(Array.from({ length: parts }, (_, i) =>
-      redis.set(partKey(id, i), audio.subarray(i * CHUNK, (i + 1) * CHUNK).toString('base64'), { ex: TTL })));
-    await redis.set(tapeKey(id), { to: label(meta.to), from: label(meta.from), parts, at: Date.now() } satisfies Tape, { ex: TTL });
+      redis.set(partKey(audioId, i), audio.subarray(i * CHUNK, (i + 1) * CHUNK).toString('base64'), { ex: TTL })));
+    const row: Tape = { to: label(meta.to), from: label(meta.from), audio: audioId, parts, at: Date.now() };
+    // nx: if someone claimed the name during the upload, theirs stays and this audio is dropped
+    if (!await redis.set(tapeKey(id), row, { ex: TTL, nx: true })) {
+      await redis.del(...Array.from({ length: parts }, (_, i) => partKey(audioId, i)));
+      return json({ error: 'taken' }, 409);
+    }
     return json({ id });
   } catch {
     return json({ error: 'unavailable' }, 503);

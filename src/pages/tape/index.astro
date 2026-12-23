@@ -60,6 +60,10 @@ const keys = [
         <label class="line from"><span>From</span><input id="from" maxlength="24" autocomplete="off" value="Lyla" /></label>
       </div>
       <p class="say" id="say" role="status"></p>
+      <div class="name" id="name-row">
+        <label for="name">Link name, if you want one</label>
+        <input id="name" maxlength="40" placeholder="merry-xmas" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </div>
       <button class="go" id="make" type="submit">Make a link</button>
       <div class="made" id="made" hidden>
         <input id="link" readonly aria-label="Link to this tape" />

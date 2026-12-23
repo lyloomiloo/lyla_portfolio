@@ -205,6 +205,7 @@ function labels() {
   document.querySelector('[data-from]').textContent = from ? `From ${from}` : '';
 }
 function trayState(text) {
+  $('name-row').hidden = locked || !!link || !end;
   $('make').hidden = locked || !!link; $('make').disabled = !end; $('made').hidden = !link; $('wav').hidden = !end; $('blank').hidden = locked;
   $('blank').textContent = 'Blank tape'; delete $('blank').dataset.sure; $('link').value = link;
   $('share').textContent = navigator.share ? 'Share the link' : 'Copy the link';
@@ -215,18 +216,20 @@ tray.addEventListener('close', () => { deck.classList.remove('out'); labels(); c
 $('back').addEventListener('click', () => tray.close());
 for (const id of ['to', 'from']) $(id).addEventListener('input', () => { if (link) { link = ''; trayState(); } keep(); });
 
+const slug = v => v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+$('name').addEventListener('change', () => { $('name').value = slug($('name').value); });
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   if (locked || !end || link || $('make').disabled) return;
   $('make').disabled = true; $('make').textContent = 'Making the link…';
-  const to = $('to').value.trim(), from = $('from').value.trim(); let text;
+  const to = $('to').value.trim(), from = $('from').value.trim(), name = slug($('name').value); let text;
   $('to').readOnly = $('from').readOnly = $('blank').disabled = true;
   try {
-    const res = await fetch('/api/tapes', { method: 'POST', body: pack(), headers: { 'content-type': 'application/octet-stream', 'x-tape': encodeURIComponent(JSON.stringify({ to, from })) } });
+    const res = await fetch('/api/tapes', { method: 'POST', body: pack(), headers: { 'content-type': 'application/octet-stream', 'x-tape': encodeURIComponent(JSON.stringify({ to, from, name })) } });
     if (!res.ok) throw new Error(String(res.status));
     link = `${location.origin}/tape/#${(await res.json()).id}`; keep();
   } catch (err) {
-    text = err.message === '429' ? 'That’s a lot of tapes. Wait an hour, then try again.' : 'The link didn’t save. Check your connection and try again. Your recording is still here.';
+    text = err.message === '409' ? 'That link name is taken. Try another.' : err.message === '400' ? 'Link names need at least 3 letters or numbers.' : err.message === '429' ? 'That’s a lot of tapes. Wait an hour, then try again.' : 'The link didn’t save. Check your connection and try again. Your recording is still here.';
   }
   $('to').readOnly = $('from').readOnly = $('blank').disabled = false;
   $('make').textContent = 'Make a link'; trayState(text);

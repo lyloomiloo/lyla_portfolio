@@ -35,7 +35,7 @@ const {
     // lylahuang.com/#recording opens the cassette recorder; /#recording-<id> opens a saved tape
     (() => {
       const go = () => {
-        const m = /^#recording(?:-([a-z2-9]+))?$/.exec(location.hash);
+        const m = /^#recording(?:-([a-z0-9-]+))?$/.exec(location.hash);
         if (!m) return;
         document.documentElement.style.visibility = 'hidden';
         location.replace('/tape/' + (m[1] ? '#' + m[1] : ''));

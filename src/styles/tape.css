@@ -92,7 +92,8 @@ img { display: block; }
   background: linear-gradient(#ffffff4d, transparent 18% 82%, #0000004d), var(--red); box-shadow: 0 1px 1px #2a1c0a80, 0 5px 8px #2a1c0a47; transition: scale 90ms, filter 90ms; }
 .go:active { scale: .97; filter: brightness(.88); } .go:disabled { opacity: .6; cursor: default; }
 .made { display: grid; gap: 14px; }
-.made input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #1d1b1959; border-radius: 0; background: #fffdf8; font-size: 16px; text-overflow: ellipsis; }
+.name { display: grid; gap: 6px; font-size: 15px; }
+:is(.made, .name) input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #1d1b1959; border-radius: 0; background: #fffdf8; font-size: 16px; text-overflow: ellipsis; }
 .more { display: flex; justify-content: space-between; flex-wrap: wrap; }
 .more button { min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
